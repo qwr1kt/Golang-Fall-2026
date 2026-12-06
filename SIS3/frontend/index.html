@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIS3 Text Analyzer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="sis3-web-ui">
+    <h1>SIS3 Text Analyzer</h1>
+    <p class="sub">Submit text to the worker pool, then watch status update every second.</p>
+    <form id="form">
+      <label for="text">Text to analyze</label>
+      <textarea id="text" name="text" placeholder="Hello Go world" required></textarea>
+      <div class="row">
+        <button type="submit" id="submit">Submit</button>
+        <span id="status"></span>
+      </div>
+    </form>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Text</th>
+          <th>Status</th>
+          <th>Worker</th>
+          <th>Words</th>
+          <th>Characters</th>
+          <th>Lines</th>
+          <th>Error</th>
+        </tr>
+      </thead>
+      <tbody id="tasks">
+        <tr><td class="empty" colspan="8">No tasks yet</td></tr>
+      </tbody>
+    </table>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

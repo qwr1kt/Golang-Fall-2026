@@ -1,64 +1,55 @@
 # Golang-Fall-2026
-# SIS Project - Checkpoint 1: Text Analyzer
 
-A small synchronous Go application that stores tasks in memory.
-**Task** = text analysis. Result: the number of words, characters, and non-empty lines.
+Individual SIS project for the **Golang Application Development** course (KBTU, Fall 2026).
 
-Example: `"Hello Go world"' -> words: 3, characters: 14, lines: 1.
+**Domain: Text Analyzer.** A task holds a piece of text; processing counts words, characters (runes) and non-empty lines.
+Example: `"Hello Go world"` -> words: 3, characters: 14, lines: 1.
 
-## Structure
+The project is cumulative: every checkpoint is a separate Go module that extends the previous one.
 
-```
-.
-├── go.mod
-├── main.go # demo launch
-├── README.md
-└── task/
-    ├── task.go # Task, Status, errors, validation, Processor interface, TextAnalyzer
-    ├── service.go # Service: storing tasks in map, Create/Get/Process
-    └── task_test.go # unit tests
-```
+| Folder | Checkpoint | What it adds |
+|--------|------------|--------------|
+| [`SIS1/`](SIS1) | CP1 - Synchronous application | In-memory task storage, validation, task lifecycle, `Processor` interface, unit tests |
+| [`SIS2/`](SIS2) | CP2 - Concurrent processing | Worker pool, bounded task queue, `sync.Mutex` / `sync.RWMutex`, graceful pool stop, concurrency tests |
+| [`SIS3/`](SIS3) | CP3 - Application integration | HTTP API (`net/http`), context timeouts and cancellation, graceful shutdown, separate frontend, CORS, Docker Compose, HTTP and integration tests |
 
-## How to launch
-
-```
-go run .
-go test ./...
-```
-
-Pre-delivery checks:
-
-```
-gofmt -l .
-go vet ./...
-go test ./...
-```
-
-## Features
-
-- create a task with text (ID is issued automatically: 1, 2, 3...);
-- validation: empty text or text with only spaces - error `ErrEmptyInput`;
-- getting a task by ID (non-existent - `ErrTaskNotFound`);
-- task processing (counting words, characters, strings) and saving the result in the task;
-- invalid state transitions - `ErrInvalidTransition`;
-- multiple tasks are stored independently in the `map[int]*Task'.
+Each folder has its own README with structure, run instructions and design notes.
 
 ## Task lifecycle
 
 ```
-pending --Start()--> processing --Complete()--> completed
+CP1:  pending -> processing -> completed
+CP2+: pending -> queued -> processing -> completed | failed
 ```
 
-| From | To | Allowed |
-|-------------|-------------|-----------|
-| pending | processing | yes |
-| processing | completed | yes |
-| any other transition | none (`ErrInvalidTransition`) |
+## Quick start
 
-Re-processing an already completed task is an error.
-If the handler returns an error, the task returns to `pending'.
+Requires Go 1.22+.
 
-## Interface
+```bash
+# CP1
+cd SIS1 && go run . && go test ./...
 
-`Processor` (`Process(input string) (Result, error)`) is the task handler.
-Implementation: 'TextAnalyzer'. The tests use a fake implementation that always returns an error.
+# CP2
+cd SIS2 && go run . && go test -race ./...
+
+# CP3: backend API on :8080
+cd SIS3/backend && go run ./cmd/api
+# CP3: frontend on :3000 (second terminal)
+cd SIS3/frontend && python3 -m http.server 3000
+# or everything at once
+cd SIS3 && docker compose up --build
+```
+
+## Verification (run inside each module)
+
+```bash
+gofmt -l .
+go vet ./...
+go test ./...
+go test -race ./...
+```
+
+## Author
+
+Aliaskar Mussin, KBTU, Information Systems.
